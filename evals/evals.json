@@ -4,31 +4,49 @@
     {
       "id": 1,
       "prompt": "我要做一个 todo app，前后端都在一个 Next.js 项目里。需要实现：用户认证模块、CRUD 接口、数据库 model、前端页面和单元测试。大概 15 个文件左右。我有同事建议我用 3 个 agent 并行，一个写后端，一个写前端，一个写测试。你觉得这样合理吗？",
-      "expected_output": "Should recommend Single Agent + Prompt Chaining. All tasks share the same codebase, data models, and context (auth module used by both frontend and backend, tests depend on understanding the implementation) — Single Agent. The workflow has natural sequential dependencies: design schema → implement → write tests — Prompt Chaining. Should call out the misconception of splitting by role (backend/frontend/test) since that causes handoff loss. Should NOT recommend routing, parallelization, or orchestrator.",
+      "expected_output": "Should recommend Single Agent + Prompt Chaining. All tasks share the same codebase, data models, and context (auth module used by both frontend and backend, tests depend on understanding the implementation) — Single Agent. The workflow has natural sequential dependencies: design schema → implement → write tests that depend on the models — Prompt Chaining. Should call out the misconception of splitting by role (backend/frontend/test) since that causes handoff loss. Should NOT recommend Classify-and-act, Fan-out-and-synthesize, or Orchestrator-Worker.",
       "files": []
     },
     {
       "id": 2,
       "prompt": "我接手了一个大型 monorepo，需要搞清楚几个不相关的事情：1) 认证模块的 token 刷新逻辑是怎么工作的 2) 缓存层的失效策略和 TTL 配置 3) CI pipeline 的部署步骤和触发条件 4) 前端错误处理的边界情况。这四个调研任务互不相关，我想尽快搞定。我该用什么架构？",
-      "expected_output": "Should recommend Sub-agents + Parallelization. These are embarrassingly parallel research tasks with zero dependency between them — Sub-agents. Each sub-agent explores independently and returns a compressed summary. Since the tasks are fully independent, the work pattern is Parallelization (not routing, since there is no classification needed — all tasks are the same type). Should note sub-agents are ideal for 'answer and explore' tasks, not code writing.",
+      "expected_output": "Should recommend Sub-agents + Fan-out-and-synthesize. These are embarrassingly parallel research tasks with zero dependency between them — Sub-agents. Each sub-agent explores independently and returns a compressed summary. Since the tasks are fully independent and must be synthesized into a coherent understanding, the work pattern is Fan-out-and-synthesize (not Classify-and-act, since there is no classification needed — all tasks are the same type). Should note sub-agents are ideal for 'answer and explore' tasks, not code writing.",
       "files": []
     },
     {
       "id": 3,
       "prompt": "We're building a new product with three independent workstreams: a React frontend dashboard (about 20 components, using TypeScript), a Node.js backend API service (15 endpoints, Express), and a Python data processing pipeline (ETL jobs, ML inference). Three different tech stacks in three directories (frontend/, api/, pipeline/). We need to ship all three in 2 weeks. How should we organize the agents?",
-      "expected_output": "Should recommend Agent Team + Orchestrator-Worker. Three independent tech stacks with clear physical directory boundaries justify the Agent Team. The work itself must be decomposed (API, DB, frontend are interdependent parts of a whole), so the work pattern is Orchestrator-Worker, NOT routing. Routing would only make sense if each incoming task was already complete and just needed to be matched to the right specialist. Must explicitly state that Git Worktrees are mandatory. Should warn about cost (3-4x tokens) and merge conflict planning.",
+      "expected_output": "Should recommend Agent Team + Orchestrator-Worker. Three independent tech stacks with clear physical directory boundaries justify the Agent Team. The work itself must be decomposed (API, DB, frontend are interdependent parts of a whole), so the work pattern is Orchestrator-Worker, NOT Classify-and-act. Classify-and-act would only make sense if each incoming task was already complete and just needed to be matched to the right specialist. Must explicitly state that Git Worktrees are mandatory. Should warn about cost (3-4x tokens) and merge conflict planning.",
       "files": []
     },
     {
       "id": 4,
       "prompt": "我们有一个 Code Review 流程：写完代码后，需要有人做安全审查和性能审查。安全审查关注注入漏洞、越权访问，性能审查关注 N+1 查询、内存泄漏。两种审查关注点完全不同，需要不同的专业知识。我想用子代理来处理，每个 PR 进来后自动分发给对应的审查者。",
-      "expected_output": "Should recommend Sub-agents + Routing + Evaluator-Optimizer. The tasks require different expertise (security vs performance) — this is Routing (1:1 classification and dispatch to the right specialist). Each PR is a complete work item that can be handled by one expert from start to finish (work-item completeness test confirms this is routing, not orchestrator). Should also layer Evaluator-Optimizer: after the specialist reviewer completes, an independent evaluator agent re-reviews the code with fresh context (unbiased by original assumptions). The output must show: (1) Sub-agents for architecture, (2) Routing as base pattern, (3) Evaluator-Optimizer as composable layer.",
+      "expected_output": "Should recommend Sub-agents + Classify-and-act + Adversarial verification. The tasks require different expertise (security vs performance) — this is Classify-and-act (1:1 classification and dispatch to the right specialist). Each PR is a complete work item that can be handled by one expert from start to finish (work-item completeness test confirms this is Classify-and-act, not Orchestrator-Worker). Should also layer Adversarial verification: after the specialist reviewer completes, an independent evaluator agent re-reviews the code with fresh context (unbiased by original assumptions). The output must show: (1) Sub-agents for architecture, (2) Classify-and-act as base pattern, (3) Adversarial verification as composable layer.",
       "files": []
     },
     {
       "id": 5,
       "prompt": "我要对公司的电商平台做大型重构。需要同时改动：前端商品列表页（React + TypeScript）、后端订单接口（Node.js + Express）、以及数据库迁移（从 MySQL 迁移到 PostgreSQL）。这三个模块有依赖关系：前端依赖后端的 API 结构，数据库迁移是后端的基础。三个不同的技术栈，需要协调。",
-      "expected_output": "Should recommend Agent Team + Orchestrator-Worker. Three different tech stacks with interdependencies justify Agent Team (not sub-agents, because tasks need mid-execution coordination). The work must be decomposed into interdependent pieces that need progress tracking and reassembly — this is Orchestrator-Worker (NOT routing, because one work item cannot be completed by one expert from start to finish). Team Lead decomposes the refactoring, tracks dependencies (frontend blocks on API, API blocks on DB), and aggregates results. Must explicitly mention Git Worktrees and dependency management. Should also distinguish Orchestrator-Worker from Routing using the work-item completeness test.",
+      "expected_output": "Should recommend Agent Team + Orchestrator-Worker. Three different tech stacks with interdependencies justify Agent Team (not sub-agents, because tasks need mid-execution coordination). The work must be decomposed into interdependent pieces that need progress tracking and reassembly — this is Orchestrator-Worker (NOT Classify-and-act, because one work item cannot be completed by one expert from start to finish). Team Lead decomposes the refactoring, tracks dependencies (frontend blocks on API, API blocks on DB), and aggregates results. Must explicitly mention Git Worktrees and dependency management. Should also distinguish Orchestrator-Worker from Classify-and-act using the work-item completeness test.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "I need to come up with 10 different names and taglines for a new developer tool, then pick the 3 strongest ones based on clarity, memorability, and domain fit. Should I use one agent or many?",
+      "expected_output": "Should recommend Sub-agents + Generate-and-filter. Name generation is a naturally independent creative task: multiple generator agents can produce diverse candidates without sharing context. A filtering agent then deduplicates and scores against the rubric (clarity, memorability, domain fit). This prevents a single agent from producing a homogeneous list. Should distinguish from Tournament: the user wants a curated shortlist of 3, not a single winner.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "We have three proposed API designs for the billing service. I need to pick the best one based on consistency, extensibility, and operational simplicity. Should I use sub-agents?",
+      "expected_output": "Should recommend Sub-agents + Tournament. Each proposed design is defended by a separate agent with a different stance. A dedicated judging agent evaluates the designs pairwise across the rubric, eliminating the weaker option each round until one winner remains. This is more reliable than single-agent ranking for qualitative judgment. Should distinguish from Generate-and-filter: the user needs one best design, not a shortlist.",
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "Our production logs show intermittent errors across multiple services. I want to keep digging until we've found and fixed every unique failure mode. What agent structure should I use?",
+      "expected_output": "Should recommend Sub-agents + Loop until done + Adversarial verification. Each loop spawns investigation sub-agents targeting current open failure modes. When a round finds no new unique errors, the loop stops. Adversarial verification runs independently at the end to challenge whether claimed fixes address root causes rather than symptoms. Must emphasize that Loop until done requires a clear, testable stop condition (no new unique failure modes).",
       "files": []
     }
   ]
